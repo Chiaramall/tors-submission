@@ -1,0 +1,216 @@
+{
+  "status_file": "results/robustness/ablation_knn/status.json",
+  "success_file": "results/robustness/ablation_knn/SASREC_SUCCESS",
+  "jobs": [
+    {
+      "dataset": "lastfm1k",
+      "variant": "reference",
+      "train_config": "config/sasrec_ablation/lastfm1k/reference/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/reference/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/reference"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "heads_1",
+      "train_config": "config/sasrec_ablation/lastfm1k/heads_1/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/heads_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/heads_1"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "heads_4",
+      "train_config": "config/sasrec_ablation/lastfm1k/heads_4/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/heads_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/heads_4"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "heads_8",
+      "train_config": "config/sasrec_ablation/lastfm1k/heads_8/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/heads_8/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/heads_8"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "heads_16",
+      "train_config": "config/sasrec_ablation/lastfm1k/heads_16/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/heads_16/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/heads_16"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "layers_1",
+      "train_config": "config/sasrec_ablation/lastfm1k/layers_1/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/layers_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/layers_1"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "layers_4",
+      "train_config": "config/sasrec_ablation/lastfm1k/layers_4/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/layers_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/layers_4"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "reg_1e5",
+      "train_config": "config/sasrec_ablation/lastfm1k/reg_1e5/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/reg_1e5/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/reg_1e5"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "reg_1e4",
+      "train_config": "config/sasrec_ablation/lastfm1k/reg_1e4/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/reg_1e4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/reg_1e4"
+    },
+    {
+      "dataset": "lastfm1k",
+      "variant": "reg_1e3",
+      "train_config": "config/sasrec_ablation/lastfm1k/reg_1e3/train.yml",
+      "eval_config": "config/sasrec_ablation/lastfm1k/reg_1e3/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/lastfm1k/reg_1e3"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "reference",
+      "train_config": "config/sasrec_ablation/movielens10m/reference/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/reference/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/reference"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "heads_1",
+      "train_config": "config/sasrec_ablation/movielens10m/heads_1/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/heads_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/heads_1"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "heads_4",
+      "train_config": "config/sasrec_ablation/movielens10m/heads_4/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/heads_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/heads_4"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "heads_8",
+      "train_config": "config/sasrec_ablation/movielens10m/heads_8/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/heads_8/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/heads_8"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "heads_16",
+      "train_config": "config/sasrec_ablation/movielens10m/heads_16/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/heads_16/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/heads_16"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "layers_1",
+      "train_config": "config/sasrec_ablation/movielens10m/layers_1/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/layers_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/layers_1"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "layers_4",
+      "train_config": "config/sasrec_ablation/movielens10m/layers_4/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/layers_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/layers_4"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "reg_1e5",
+      "train_config": "config/sasrec_ablation/movielens10m/reg_1e5/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/reg_1e5/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/reg_1e5"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "reg_1e4",
+      "train_config": "config/sasrec_ablation/movielens10m/reg_1e4/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/reg_1e4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/reg_1e4"
+    },
+    {
+      "dataset": "movielens10m",
+      "variant": "reg_1e3",
+      "train_config": "config/sasrec_ablation/movielens10m/reg_1e3/train.yml",
+      "eval_config": "config/sasrec_ablation/movielens10m/reg_1e3/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/movielens10m/reg_1e3"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "reference",
+      "train_config": "config/sasrec_ablation/yandex/reference/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/reference/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/reference"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "heads_1",
+      "train_config": "config/sasrec_ablation/yandex/heads_1/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/heads_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/heads_1"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "heads_4",
+      "train_config": "config/sasrec_ablation/yandex/heads_4/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/heads_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/heads_4"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "heads_8",
+      "train_config": "config/sasrec_ablation/yandex/heads_8/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/heads_8/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/heads_8"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "heads_16",
+      "train_config": "config/sasrec_ablation/yandex/heads_16/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/heads_16/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/heads_16"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "layers_1",
+      "train_config": "config/sasrec_ablation/yandex/layers_1/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/layers_1/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/layers_1"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "layers_4",
+      "train_config": "config/sasrec_ablation/yandex/layers_4/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/layers_4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/layers_4"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "reg_1e5",
+      "train_config": "config/sasrec_ablation/yandex/reg_1e5/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/reg_1e5/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/reg_1e5"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "reg_1e4",
+      "train_config": "config/sasrec_ablation/yandex/reg_1e4/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/reg_1e4/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/reg_1e4"
+    },
+    {
+      "dataset": "yandex",
+      "variant": "reg_1e3",
+      "train_config": "config/sasrec_ablation/yandex/reg_1e3/train.yml",
+      "eval_config": "config/sasrec_ablation/yandex/reg_1e3/eval.yml",
+      "output_dir": "results/robustness/ablation_knn/sasrec/yandex/reg_1e3"
+    }
+  ]
+}
