@@ -8,7 +8,7 @@ from warprec.recommenders.base_recommender import (
     IterativeRecommender,
     SequentialRecommenderUtils,
 )
-from warprec.recommenders.losses import BPRLoss, EmbLoss
+from warprec.recommenders.losses import BCELoss, EmbLoss
 from warprec.data.entities import Interactions, Sessions
 from warprec.utils.enums import DataLoaderType
 from warprec.utils.registry import model_registry
@@ -81,7 +81,6 @@ class SASRec(IterativeRecommender, SequentialRecommenderUtils):
         )
         self.position_embedding = nn.Embedding(self.max_seq_len, self.embedding_size)
         self.emb_dropout = nn.Dropout(self.dropout_prob)
-        self.layernorm = nn.LayerNorm(self.embedding_size, eps=1e-8)
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=self.embedding_size,
             nhead=self.n_heads,
@@ -89,11 +88,13 @@ class SASRec(IterativeRecommender, SequentialRecommenderUtils):
             dropout=self.attn_dropout_prob,
             activation="gelu",
             batch_first=True,
-            norm_first=False,  # Following the original Transformer paper (post-LN)
+            norm_first=True,
         )
         self.transformer_encoder = nn.TransformerEncoder(
             encoder_layer,
             num_layers=self.n_layers,
+            norm=nn.LayerNorm(self.embedding_size),
+            enable_nested_tensor=False,
         )
 
         # Precompute causal mask
@@ -107,7 +108,7 @@ class SASRec(IterativeRecommender, SequentialRecommenderUtils):
         # negative samples
         self.main_loss: nn.Module
         if self.neg_samples > 0:
-            self.main_loss = BPRLoss()
+            self.main_loss = BCELoss()
         else:
             self.main_loss = nn.CrossEntropyLoss()
         self.reg_loss = EmbLoss()
@@ -195,9 +196,8 @@ class SASRec(IterativeRecommender, SequentialRecommenderUtils):
         item_emb = self.item_embedding(item_seq)
         pos_emb = self.position_embedding(position_ids)
 
-        # Combine embeddings and apply LayerNorm + Dropout
-        seq_emb = self.layernorm(item_emb + pos_emb)
-        seq_emb = self.emb_dropout(seq_emb)
+        # Combine embeddings and apply Dropout
+        seq_emb = self.emb_dropout(item_emb + pos_emb)
 
         # Pass through Transformer Encoder
         transformer_output = self.transformer_encoder(

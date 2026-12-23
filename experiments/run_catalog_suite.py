@@ -23,7 +23,7 @@ def report(root):
             w=csv.DictWriter(h,fieldnames=list(records[0]));w.writeheader();w.writerows(records)
     n=sum(s['status']=='complete' for s in status)
     lines=[f'# New catalog items — FRBO@10 ({n}/27 models completed)', '',
-           'p=0.9; baseline hit@20 filter; intensities 5%, 10%, 20%, 30%. Centroid over the distinct items of the full training split; new catalog items exclude the whole training history. The farthest occurrences are removed from the window as in the relocation protocol, then the new block is reinserted at the beginning/middle/end. The mask remains the original training history in all conditions.', '',
+           'p=0.9; baseline hit@20 filter; intensities 5%, 10%, 20%, 30%. Centroid over the distinct items of the full training split; new catalog items exclude the whole training history. The new items replace the interactions in the first, central or last positions of the window. The mask remains the original training history in all conditions.', '',
            'New items are ordered by decreasing distance, so a larger block can change which item is inserted last. FRBO is ranking similarity, not accuracy. Models can have different cohorts and selected items.', '']
     for dataset in DATASETS:
         lines += [f'## {dataset}', '', '| Model | Position | 5% | 10% | 20% | 30% | Users |', '| --- | --- | --- | --- | --- | --- | --- |']

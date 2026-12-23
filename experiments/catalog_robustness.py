@@ -1,25 +1,28 @@
-"""Centroid-farthest catalog injection, preserving the historical relocation protocol."""
+"""Replace the recent, middle or old region of the input with unseen catalog items."""
 import argparse,csv,hashlib,json,math,time
 from pathlib import Path
 import numpy as np
 from frbo import finite_rank_biased_overlap
 
 
-def inject_catalog(sequence, ascending_positions, catalog_ranked, intensity, destination):
+def inject_catalog(sequence, catalog_ranked, intensity, destination):
+    """Replace one temporal region with the first catalog items; the length is unchanged.
+
+    recent: last positions; middle: positions centred on index n//2; old: first positions.
+    Returns the new sequence, the replaced positions and the inserted items.
+    """
     n=len(sequence)
-    if sorted(ascending_positions)!=list(range(n)) or n<2 or not 0<intensity<1:
-        raise ValueError('Invalid sequence, ranking or intensity')
+    if n<2 or not 0<intensity<1:
+        raise ValueError('Invalid sequence or intensity')
     count=min(n-1,max(1,math.floor(n*intensity+.5)))
     new=list(catalog_ranked[:count])
     if len(new)!=count or len(set(new))!=count or set(new)&set(sequence):
         raise ValueError('Insufficient distinct unseen catalog items')
-    removed=sorted(ascending_positions[-count:])
-    remaining=[v for i,v in enumerate(sequence) if i not in set(removed)]
     if destination not in ('old','middle','recent'):raise ValueError(destination)
-    start={'old':0,'middle':len(remaining)//2,'recent':len(remaining)}[destination]
-    result=remaining[:start]+new+remaining[start:]
+    start={'old':0,'middle':n//2-count//2,'recent':n-count}[destination]
+    result=list(sequence[:start])+new+list(sequence[start+count:])
     assert len(result)==n
-    return result,removed,list(range(start,start+count)),new
+    return result,list(range(start,start+count)),new
 
 
 def farthest_catalog(embeddings,histories,count,device='cpu'):
@@ -40,7 +43,7 @@ def farthest_catalog(embeddings,histories,count,device='cpu'):
 def run(args):
     import torch
     from deletion_robustness import batched,choose_users,get_train_histories,load_model,recommend_batch,resolve_checkpoint
-    from embedding_distances import extract_embeddings,distance_matrix
+    from embedding_distances import extract_embeddings
     from warprec.common import initialize_datasets
     from warprec.data.reader import ReaderFactory
     from warprec.utils.callback import WarpRecCallback
@@ -48,11 +51,11 @@ def run(args):
     torch.set_num_threads(8)
     output=Path(args.output_dir);output.mkdir(parents=True,exist_ok=True)
     config=load_train_configuration(args.config);names=args.models or list(config.models)
-    meta=dict(vars(args),models=names,top_k=10,p=.9,protocol='catalog_farthest_relocation_v1',
+    meta=dict(vars(args),models=names,top_k=10,p=.9,protocol='catalog_farthest_replacement_v2',
         centroid='mean of distinct full-training-history input embeddings',
         candidates='entire model item catalog excluding full training history; no test filtering',
-        removal='same as previous relocation: farthest visible occurrences from original centroid',
-        insertion='replace removed block by unseen catalog items; insert old/middle/recent',
+        removal='the interactions of the perturbed region: last, central (around L//2) or first positions',
+        insertion='unseen catalog items take the positions of the removed interactions',
         block_order='decreasing distance, ties ascending internal ID; most distant first',
         masking='original full training history fixed in every condition; injected items remain eligible',
         cohort='at least one original hit@20; all eligible test users unless max-users specified',
@@ -94,13 +97,10 @@ def run(args):
             chosen=[r['user_idx'] for r in cohort if r['selected']]
             print(name,'COHORT',len(chosen),'/',len(users),flush=True)
             embeddings=extract_embeddings(model,list(range(model.n_items)),device)
-            ranks={};catalog={};distances={}
+            catalog={};distances={}
             for batch in batched(chosen,args.batch_size):
                 cs,ds=farthest_catalog(embeddings,[histories[u] for u in batch],max(1,math.floor(model.max_seq_len*.3+.5)),device)
                 for u,items,dd in zip(batch,cs,ds):
-                    center=embeddings[sorted(set(histories[u]))].mean(0)
-                    d=distance_matrix(embeddings[seqs[u]],center[None,:],'euclidean')[:,0]
-                    ranks[u]=sorted(range(len(seqs[u])),key=lambda i:(d[i],seqs[u][i],i))
                     catalog[u]=items;distances[u]=dd
                     assert not set(items)&set(histories[u])
             with (folder/'catalog_selection.csv').open('w') as f:
@@ -121,12 +121,12 @@ def run(args):
                             fields=['model','user_idx','user_id','destination','intensity','selected_count','history_len','original_sequence','perturbed_sequence','removed_positions','inserted_positions','new_items','original_top_items','perturbed_top_items','frbo10']
                             w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
                             for batch in batched(chosen,args.batch_size):
-                                changed=[inject_catalog(seqs[u],ranks[u],catalog[u],intensity,destination) for u in batch]
+                                changed=[inject_catalog(seqs[u],catalog[u],intensity,destination) for u in batch]
                                 results=recommend(batch,[v[0] for v in changed])
-                                for u,r,(s,removed,inserted,new) in zip(batch,results,changed):
+                                for u,r,(s,replaced,new) in zip(batch,results,changed):
                                     assert not set(new)&set(histories[u])
                                     frbo=finite_rank_biased_overlap(original[u],r.top_items[:10],.9);values.append(frbo)
-                                    row=dict(model=name,user_idx=u,user_id=um[u],destination=destination,intensity=intensity,selected_count=len(new),history_len=len(histories[u]),original_sequence=seqs[u],perturbed_sequence=s,removed_positions=removed,inserted_positions=inserted,new_items=new,original_top_items=original[u],perturbed_top_items=r.top_items[:10],frbo10=frbo)
+                                    row=dict(model=name,user_idx=u,user_id=um[u],destination=destination,intensity=intensity,selected_count=len(new),history_len=len(histories[u]),original_sequence=seqs[u],perturbed_sequence=s,removed_positions=replaced,inserted_positions=replaced,new_items=new,original_top_items=original[u],perturbed_top_items=r.top_items[:10],frbo10=frbo)
                                     w.writerow({k:json.dumps(v) if isinstance(v,list) else v for k,v in row.items()})
                         tmp.replace(path)
                     aggregates.append(dict(model=name,destination=destination,intensity=intensity,n_users=len(values),frbo10=float(np.mean(values)) if values else None))

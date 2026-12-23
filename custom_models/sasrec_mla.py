@@ -7,7 +7,7 @@ from torch.nn import functional as F
 from torch.nn.init import xavier_normal_
 
 from warprec.recommenders.base_recommender import IterativeRecommender, SequentialRecommenderUtils
-from warprec.recommenders.losses import BPRLoss, EmbLoss
+from warprec.recommenders.losses import BCELoss, EmbLoss
 from warprec.data.entities import Interactions, Sessions
 from warprec.utils.enums import DataLoaderType
 from warprec.utils.registry import model_registry
@@ -196,7 +196,7 @@ class SASRECMLA(IterativeRecommender, SequentialRecommenderUtils):
 
         # losses (same logic as SASRec)
         if self.neg_samples > 0:
-            self.main_loss = BPRLoss()
+            self.main_loss = BCELoss()
         else:
             self.main_loss = nn.CrossEntropyLoss()
         self.reg_loss = EmbLoss()

@@ -33,6 +33,28 @@ class BPRLoss(nn.Module):
         return loss.mean()
 
 
+class BCELoss(nn.Module):
+    """Binary cross-entropy with sampled negatives, as in SASRec.
+
+    For further details, check the `paper <https://arxiv.org/abs/1808.09781>`_.
+    """
+
+    def forward(self, pos_score: Tensor, neg_score: Tensor) -> Tensor:
+        """Compute the BCE loss.
+
+        Args:
+            pos_score (Tensor): Positive item scores [batch_size].
+            neg_score (Tensor): Negative item scores [batch_size, neg_samples].
+
+        Returns:
+            Tensor: The loss averaged over positive and negative items.
+        """
+        logits = torch.cat([pos_score.unsqueeze(1), neg_score], dim=1)
+        labels = torch.zeros_like(logits)
+        labels[:, 0] = 1.0
+        return F.binary_cross_entropy_with_logits(logits, labels)
+
+
 class EmbLoss(nn.Module):
     """L2 Regularization Loss for Embeddings.
 

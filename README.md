@@ -82,7 +82,8 @@ resumes from the last complete epoch.
 ## Catalog-injection robustness (FRBO@10 and nDCG@10)
 
 Items far from the centroid of the user's training profile are drawn from the catalog
-and inserted at the old, middle or recent end of the sequence (5, 10, 20 and 30%).
+and replace the first (old), central (middle) or last (recent) interactions of the
+sequence (5, 10, 20 and 30%).
 FRBO@10 uses p = 0.9. Each model is evaluated on the users with at least one relevant
 item in its own original top-20, so cohorts differ between models and nDCG values are
 not computed on a common user set.
