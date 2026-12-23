@@ -36,7 +36,7 @@ models:
       save_model: false
       save_recs: false
     v_head_dim: 64
-    q_lora_rank: 16
+    q_lora_rank: 64
     kv_lora_rank: 16
 evaluation:
   top_k:

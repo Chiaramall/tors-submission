@@ -39,8 +39,8 @@ models:
       save_model: false
       save_recs: false
       load_from: results/mla_robustness/training/yandex/SASRECMLA/checkpoint.pt
-    v_head_dim: 64
-    q_lora_rank: 16
+    v_head_dim: 128
+    q_lora_rank: 32
     kv_lora_rank: 16
 evaluation:
   top_k:

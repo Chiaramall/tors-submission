@@ -1,9 +1,13 @@
-# Robustness of sequential recommenders: SASRec-MLA and baselines
+# Regulating Self-Attention with Low-Rank Latent Projections for Effective and Robust Sequential Recommendation
 
-Code and configurations for the robustness study of SASRec with
-Multi-head Latent Attention (SASRecMLA) against nine sequential baselines
-(SASRec, BERT4Rec, gSASRec, GRU4Rec, LightSANs, DuoRec, CL4SRec, eSASRec, BSARec)
-on LastFM-1K, MovieLens 10M and Yandex Music.
+Chiara Mallamaci, Vito Walter Anelli, Craig Macdonald, Tommaso Di Noia
+
+SASRecMLA brings Multi-Head Latent Attention into SASRec: the full-rank Query and
+Key-Value projections are replaced by low-rank latent projections, with Keys and Values
+reconstructed from a shared latent state. This repository contains the model and the
+temporal robustness study, in which SASRecMLA is compared with nine sequential
+recommenders (SASRec, BERT4Rec, gSASRec, GRU4Rec, LightSANs, DuoRec, CL4SRec, eSASRec,
+BSARec) on Last.fm-1K, MovieLens-10M and Yandex.
 
 The code is built on the WarpRec framework (`warprec/`).
 
@@ -16,6 +20,17 @@ The code is built on the WarpRec framework (`warprec/`).
 | `preprocessing/` | Dataset preparation |
 | `config/` | Training and evaluation configurations, job manifests |
 | `experiments/` | Training, perturbations, metrics, significance tests, reports and unit tests |
+
+## Paper and code
+
+| Paper | Code |
+| --- | --- |
+| SASRecMLA architecture and training objective (Section 3) | `custom_models/sasrec_mla.py` |
+| Item sampling (Section 4.2) | `preprocessing/sample_items.py` |
+| Perturbation protocol (Section 9.1) | `experiments/catalog_robustness.py`, `experiments/README_catalog_robustness.md` |
+| FRBO@10 (Section 9.1) | `experiments/frbo.py`, `experiments/FRBO.md` |
+| Stability and effectiveness under perturbation (Table 10) | `experiments/report_catalog_ndcg.py`, `experiments/build_main_table_with_mla.py` |
+| Examples of ranking changes (Table 11) | `experiments/search_catalog_examples.py`, `experiments/report_catalog_examples.py` |
 
 ## Environment
 
@@ -37,11 +52,11 @@ Place the original files as follows:
 
 | Dataset | Files |
 | --- | --- |
-| LastFM-1K | `data/lastfm1k/userid-timestamp-artid-artname-traid-traname.tsv` |
-| Yandex Music | `data/yandex/user_events` |
-| MovieLens 10M | `data/movielens10m/ratings.dat`, `data/movielens10m/movies.dat` |
+| Last.fm-1K | `data/lastfm1k/userid-timestamp-artid-artname-traid-traname.tsv` |
+| Yandex | `data/yandex/user_events` |
+| MovieLens-10M | `data/movielens10m/ratings.dat`, `data/movielens10m/movies.dat` |
 
-LastFM-1K and Yandex are first converted into an interaction log with columns
+Last.fm-1K and Yandex are first converted into an interaction log with columns
 `user_id,item_id,rating,timestamp`. 30,000 items are then sampled with probability
 proportional to their frequency (seed 27):
 
@@ -79,6 +94,18 @@ python experiments/train_baseline_budget.py \
 Repeat for every model and dataset (`lastfm1k`, `movielens10m`, `yandex`). Training
 resumes from the last complete epoch.
 
+## Evaluation without perturbations
+
+`original_evaluation.py` computes nDCG, Recall, Precision, EPC, Item Coverage and ARP on the
+original sequences, by ranking the full catalogue (`--strategy full`, default) or sampled
+negatives (`--strategy sampled --num-negatives 100`):
+
+```bash
+python experiments/original_evaluation.py \
+    --config config/sasrec_mla/lastfm1k_eval.yml --dataset-name lastfm1k \
+    --models SASRECMLA --device cuda --strict-load
+```
+
 ## Catalog-injection robustness (FRBO@10 and nDCG@10)
 
 Items far from the centroid of the user's training profile are drawn from the catalog
@@ -112,16 +139,21 @@ python experiments/build_main_table_with_mla.py
 
 ## Other analyses
 
-| Analysis | Entry point |
-| --- | --- |
-| Centroid-guided deletion and adjacent swaps | `centroid_robustness.py` |
-| Random, early and recent deletion | `model_independent_robustness.py` |
-| Item and user KNN | `knn_robustness.py` |
-| Pairwise-distance selection | `run_pairwise_suite.py` |
-| Embedding distances | `embedding_distances.py` |
-| SASRec ablation | `run_sasrec_ablation.py`, `config/sasrec_ablation/` |
-| Paired t-tests with Holm correction | `paired_significance.py` |
-| Qualitative examples | `qualitative_*.py` |
+All scripts are in `experiments/`.
+
+| Analysis | Run | Report |
+| --- | --- | --- |
+| Centroid-guided deletion and adjacent swaps | `run_centroid_robustness_1000.sh`, `run_centroid_all_users.py` | `summarize_centroid_robustness.py`, `report_centroid_all_users.py` |
+| Random, early and recent deletion | `run_model_independent.sh` | `report_model_independent.py` |
+| Item and user KNN | `run_knn_robustness.sh` | `report_ablation_knn.py` |
+| Pairwise-distance selection | `run_pairwise_suite.py` | `report_pairwise_suite.py` |
+| Embedding distances | `run_embedding_distances_1000.sh` | |
+| Relocation of history items | `run_injection_lastfm.py`, `run_hit_injection.py` | `report_frbo.py` |
+| SASRec ablation | `run_sasrec_ablation.py`, `config/sasrec_ablation/` | `report_ablation_knn.py` |
+| Paired t-tests with Holm correction | `paired_significance.py` | `build_significance_tables.py` |
+| Qualitative examples of relocation | `qualitative_*.py` | `report_qualitative_lastfm.py`, `report_multi_genre_shift.py` |
+
+The shell scripts take the output directory as their only argument.
 
 The centroid, model-independent, KNN, pairwise and embedding analyses use
 `config/embedding_distances/`, which loads the baseline checkpoints produced by the
