@@ -4,12 +4,14 @@ Chiara Mallamaci, Vito Walter Anelli, Craig Macdonald, Tommaso Di Noia
 
 SASRecMLA brings Multi-Head Latent Attention into SASRec: the full-rank Query and
 Key-Value projections are replaced by low-rank latent projections, with Keys and Values
-reconstructed from a shared latent state. This repository contains the model and the
-temporal robustness study, in which SASRecMLA is compared with nine sequential
-recommenders (SASRec, BERT4Rec, gSASRec, GRU4Rec, LightSANs, DuoRec, CL4SRec, eSASRec,
+reconstructed from a shared latent state. This repository contains the model, its
+transfer to gSASRec, the training and evaluation under sampled (P1) and full-catalogue
+(P2) ranking, and the temporal robustness study (P3). SASRecMLA is compared with nine
+sequential recommenders (SASRec, BERT4Rec, gSASRec, GRU4Rec, LightSANs, DuoRec, CL4SRec, eSASRec,
 BSARec) on Last.fm-1K, MovieLens-10M and Yandex.
 
-The code is built on the WarpRec framework (`warprec/`).
+The code is built on the [WarpRec](https://github.com/sisinflab/warprec) framework,
+included in `warprec/` under its MIT license (`warprec/LICENSE`).
 
 ## Layout
 
@@ -26,6 +28,9 @@ The code is built on the WarpRec framework (`warprec/`).
 | Paper | Code |
 | --- | --- |
 | SASRecMLA architecture and training objective (Section 3) | `custom_models/sasrec_mla.py` |
+| Accuracy and popularity bias, P1 (Table 2) | `config/p1/`, `experiments/train_early_stopping.py`, `experiments/original_evaluation.py` |
+| Full-catalogue ranking, P2 (Table 3) | `config/p2/`, same scripts |
+| gSASRec+MLA (Table 4) | `custom_models/gsasrec_mla.py`, `config/p1/` |
 | Item sampling (Section 4.2) | `preprocessing/sample_items.py` |
 | Perturbation protocol (Section 9.1) | `experiments/catalog_robustness.py`, `experiments/README_catalog_robustness.md` |
 | FRBO@10 (Section 9.1) | `experiments/frbo.py`, `experiments/FRBO.md` |
@@ -70,11 +75,37 @@ python preprocessing/sample_items.py \
 python preprocessing/build_movielens.py
 ```
 
-The split is a temporal holdout with test ratio 0.1.
+The split is a per-user temporal holdout with test ratio 0.1. P1 and P2 also hold out
+10% of the remaining interactions for validation. P2 uses the complete catalogues of
+Last.fm-1K (`user_events1k.csv`) and Yandex (`user_events.csv`), without item sampling.
 
-## Training
+## Training and evaluation under P1 and P2
 
-Epochs and batch sizes are set in the training configurations. The trainer uses seed 42,
+Training stops when nDCG@10 on the validation split does not improve: at most 300 epochs,
+patience 20 and grace period 50 in P1; at most 10 epochs, patience 2 and grace period 3 in
+P2. The checkpoint with the best validation score is evaluated on the test split.
+
+```bash
+# P1: sampled ranking, 100 negatives per positive item
+python experiments/train_early_stopping.py --config config/p1/lastfm1k.yml \
+    --model SASRECMLA --output-dir results/p1/training/lastfm1k/SASRECMLA
+python experiments/original_evaluation.py --config config/p1/lastfm1k.yml \
+    --dataset-name lastfm1k --models SASRECMLA --device cuda --strict-load \
+    --strategy sampled --num-negatives 100 --output-dir results/p1/evaluation
+
+# P2: full-catalogue ranking
+python experiments/train_early_stopping.py --config config/p2/lastfm1k.yml \
+    --model SASRECMLA --output-dir results/p2/training/lastfm1k/SASRECMLA
+python experiments/original_evaluation.py --config config/p2/lastfm1k.yml \
+    --dataset-name lastfm1k --models SASRECMLA --device cuda --strict-load \
+    --output-dir results/p2/evaluation
+```
+
+Repeat for every model and dataset. gSASRec+MLA is the model `gSASRecMLA` of `config/p1/`.
+
+## Training for the robustness study
+
+Models are trained for 50 epochs on all non-test interactions. The trainer uses seed 42,
 clips the gradient norm to 1 and applies no early stopping. Outputs are written under `results/`.
 
 ```bash
@@ -93,18 +124,6 @@ python experiments/train_baseline_budget.py \
 
 Repeat for every model and dataset (`lastfm1k`, `movielens10m`, `yandex`). Training
 resumes from the last complete epoch.
-
-## Evaluation without perturbations
-
-`original_evaluation.py` computes nDCG, Recall, Precision, EPC, Item Coverage and ARP on the
-original sequences, by ranking the full catalogue (`--strategy full`, default) or sampled
-negatives (`--strategy sampled --num-negatives 100`):
-
-```bash
-python experiments/original_evaluation.py \
-    --config config/sasrec_mla/lastfm1k_eval.yml --dataset-name lastfm1k \
-    --models SASRECMLA --device cuda --strict-load
-```
 
 ## Catalog-injection robustness (FRBO@10 and nDCG@10)
 
@@ -186,3 +205,8 @@ python experiments/run_pairwise_suite.py --manifest results/robustness/pairwise/
 ```bash
 python -m pytest experiments
 ```
+
+## License
+
+The code is released under the MIT license (`LICENSE`). WarpRec is distributed under its own
+MIT license (`warprec/LICENSE`).

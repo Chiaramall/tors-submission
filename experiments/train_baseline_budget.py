@@ -20,7 +20,7 @@ def mapping_digest(dataset):
 
 
 def make_loader(model,dataset,params,epoch,generator):
- if model.__class__.__name__=='gSASRec':
+ if model.__class__.__name__ in ('gSASRec','gSASRecMLA'):
   from semantic_training import CompactHistoryDataset,HistoryCollator
   from deletion_robustness import get_train_histories
   samples=CompactHistoryDataset(get_train_histories(dataset.train_session),model.max_seq_len,model.n_items)
@@ -46,7 +46,7 @@ def train(config,dataset,name,out,smoke=False,stop_after=300):
  target_epochs=int(params['epochs']);assert target_epochs>0
  random.seed(42);np.random.seed(42);torch.manual_seed(42);torch.cuda.manual_seed_all(42)
  model=model_registry.get_class(name)(params=params,interactions=dataset.train_set,info=dataset.info(),seed=42).to(config.general.device)
- if name in ['BERT4Rec','gSASRec','CL4SRec','DuoRec']:assert model.corrected_training
+ if name in ['BERT4Rec','gSASRec','gSASRecMLA','CL4SRec','DuoRec']:assert model.corrected_training
  print('CLASS',name,type(model).__module__,'corrected',getattr(model,'corrected_training',False),flush=True)
  device=config.general.device;optimizer=standard_optimizer(model);generator=torch.Generator().manual_seed(42)
  digest=mapping_digest(dataset);start_epoch=0;history=[]
