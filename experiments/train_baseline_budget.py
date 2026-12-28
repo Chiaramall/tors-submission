@@ -22,7 +22,7 @@ def mapping_digest(dataset):
 def make_loader(model,dataset,params,epoch,generator):
  if model.__class__.__name__ in ('gSASRec','gSASRecMLA'):
   from semantic_training import CompactHistoryDataset,HistoryCollator
-  from deletion_robustness import get_train_histories
+  from evaluation_utils import get_train_histories
   samples=CompactHistoryDataset(get_train_histories(dataset.train_session),model.max_seq_len,model.n_items)
   return torch.utils.data.DataLoader(samples,batch_size=params['batch_size'],shuffle=True,generator=generator,collate_fn=HistoryCollator(model.n_items,model.neg_samples),num_workers=0)
  if model.__class__.__name__=='BERT4Rec':

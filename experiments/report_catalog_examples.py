@@ -10,7 +10,7 @@ def main():
  for line in Path('data/movielens10m/movies.dat').read_text().split('\n'):
   if line.strip():
    i,t,g=line.split('::');movies[int(i)]=dict(title=t,genres=g.split('|'))
- d=json.loads(Path('results/qualitative_lastfm_sasrec/track_metadata.json').read_text());lm={int(k):int(v) for k,v in d['mapping'].items()};tracks={int(k):v for k,v in d['tracks'].items()}
+ d=json.loads((O/'track_metadata.json').read_text());lm={int(k):int(v) for k,v in d['mapping'].items()};tracks={int(k):v for k,v in d['tracks'].items()}
  cases=[]
  for ds,uid,pct,mapping,metadata in [('movielens10m','59996','20',mp,movies),('lastfm1k','user_000653','30',lm,tracks)]:
   controls={}

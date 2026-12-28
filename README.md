@@ -20,8 +20,8 @@ included in `warprec/` under its MIT license (`warprec/LICENSE`).
 | `warprec/` | WarpRec framework, including DuoRec, CL4SRec, eSASRec and BSARec |
 | `custom_models/` | SASRecMLA and the other model implementations used here |
 | `preprocessing/` | Dataset preparation |
-| `config/` | Training and evaluation configurations, job manifests |
-| `experiments/` | Training, perturbations, metrics, significance tests, reports and unit tests |
+| `config/` | Training and evaluation configurations: `p1/`, `p2/`, and `baselines/` and `sasrec_mla/` for the robustness study |
+| `experiments/` | Training, evaluation, perturbations, metrics, tables and unit tests |
 
 ## Paper and code
 
@@ -35,7 +35,7 @@ included in `warprec/` under its MIT license (`warprec/LICENSE`).
 | Perturbation protocol (Section 9.1) | `experiments/catalog_robustness.py`, `experiments/README_catalog_robustness.md` |
 | FRBO@10 (Section 9.1) | `experiments/frbo.py`, `experiments/FRBO.md` |
 | Stability and effectiveness under perturbation (Table 10) | `experiments/report_catalog_ndcg.py`, `experiments/build_main_table_with_mla.py` |
-| Examples of ranking changes (Table 11) | `experiments/search_catalog_examples.py`, `experiments/report_catalog_examples.py` |
+| Examples of ranking changes (Table 11) | `experiments/catalog_metadata.py`, `experiments/search_catalog_examples.py`, `experiments/report_catalog_examples.py` |
 
 ## Environment
 
@@ -156,48 +156,12 @@ done
 python experiments/build_main_table_with_mla.py
 ```
 
-## Other analyses
-
-All scripts are in `experiments/`.
-
-| Analysis | Run | Report |
-| --- | --- | --- |
-| Centroid-guided deletion and adjacent swaps | `run_centroid_robustness_1000.sh`, `run_centroid_all_users.py` | `summarize_centroid_robustness.py`, `report_centroid_all_users.py` |
-| Random, early and recent deletion | `run_model_independent.sh` | `report_model_independent.py` |
-| Item and user KNN | `run_knn_robustness.sh` | `report_ablation_knn.py` |
-| Pairwise-distance selection | `run_pairwise_suite.py` | `report_pairwise_suite.py` |
-| Embedding distances | `run_embedding_distances_1000.sh` | |
-| Relocation of history items | `run_injection_lastfm.py`, `run_hit_injection.py` | `report_frbo.py` |
-| SASRec ablation | `run_sasrec_ablation.py`, `config/sasrec_ablation/` | `report_ablation_knn.py` |
-| Paired t-tests with Holm correction | `paired_significance.py` | `build_significance_tables.py` |
-| Qualitative examples of relocation | `qualitative_*.py` | `report_qualitative_lastfm.py`, `report_multi_genre_shift.py` |
-
-The shell scripts take the output directory as their only argument.
-
-The centroid, model-independent, KNN, pairwise and embedding analyses use
-`config/embedding_distances/`, which loads the baseline checkpoints produced by the
-training step above.
-
-The SASRec ablation (training and centroid-guided robustness) and the pairwise-distance
-selection run from the job lists in `config/manifests/`. Reports are written next to
-the copy of the manifest, so copy it into the run directory first:
+## Examples of ranking changes
 
 ```bash
-mkdir -p results/robustness/ablation_knn
-cp config/manifests/sasrec_ablation.json results/robustness/ablation_knn/manifest.json
-python experiments/run_sasrec_ablation.py --manifest results/robustness/ablation_knn/manifest.json
-```
-
-The pairwise-distance selection compares its baselines with earlier runs, so execute it
-after the centroid-guided analysis, KNN and the SASRec ablation:
-
-```bash
-bash experiments/run_centroid_robustness_1000.sh results/robustness/centroid_farthest_rbo
-bash experiments/run_knn_robustness.sh results/robustness/ablation_knn
-
-mkdir -p results/robustness/pairwise
-cp config/manifests/pairwise.json results/robustness/pairwise/manifest.json
-python experiments/run_pairwise_suite.py --manifest results/robustness/pairwise/manifest.json
+python experiments/catalog_metadata.py          # titles, genres and artists of the items
+python experiments/search_catalog_examples.py   # candidate users
+python experiments/report_catalog_examples.py   # table
 ```
 
 ## Tests

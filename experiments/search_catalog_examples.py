@@ -1,19 +1,16 @@
+"""Search the saved SASRec perturbations for illustrative ranking changes."""
 import csv,json
 from pathlib import Path
 from collections import Counter
 B=Path('results/catalog_injection');O=Path('results/qualitative_catalog_sasrec');O.mkdir(exist_ok=True)
 def rows(p):
  with p.open() as f:yield from csv.DictReader(f)
-mp={}
-for path in [Path('results/baselines/injection/movielens10m/baseline/SASRec_ascending_items.csv'),B/'movielens10m/SASRec/catalog_selection.csv',Path('results/embedding_distances/movielens10m/item_distances.csv')]:
- for r in rows(path):
-  i,m=int(r['item_idx']),int(r['item_id']);assert i not in mp or mp[i]==m;mp[i]=m
+mp={int(k):v for k,v in json.loads((O/'movie_mapping.json').read_text()).items()}
 movies={}
 for l in Path('data/movielens10m/movies.dat').read_text().split('\n'):
  if l.strip():
   i,t,g=l.split('::');movies[int(i)]=dict(title=t,genres=g.split('|'))
-(O/'movie_mapping.json').write_text(json.dumps(mp))
-d=json.loads(Path('results/qualitative_lastfm_sasrec/track_metadata.json').read_text());lm={int(k):int(v) for k,v in d['mapping'].items()};tracks={int(k):v for k,v in d['tracks'].items()}
+d=json.loads((O/'track_metadata.json').read_text());lm={int(k):int(v) for k,v in d['mapping'].items()};tracks={int(k):v for k,v in d['tracks'].items()}
 for ds in ['movielens10m','lastfm1k']:
  found=[];missing=0
  def entry(i):return movies[mp[i]] if ds=='movielens10m' else tracks[lm[i]]

@@ -4,7 +4,7 @@ No model inference/training. Uses the original test split and fixed hit@20 cohor
 import argparse,csv,json,math,sys
 from pathlib import Path
 import numpy as np
-from deletion_robustness import get_train_histories,ranking_metrics
+from evaluation_utils import get_train_histories,ranking_metrics
 from frbo import finite_rank_biased_overlap
 from warprec.common import initialize_datasets
 from warprec.data.reader import ReaderFactory

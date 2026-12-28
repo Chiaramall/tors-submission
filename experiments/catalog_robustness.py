@@ -42,8 +42,7 @@ def farthest_catalog(embeddings,histories,count,device='cpu'):
 
 def run(args):
     import torch
-    from deletion_robustness import batched,choose_users,get_train_histories,load_model,recommend_batch,resolve_checkpoint
-    from embedding_distances import extract_embeddings
+    from evaluation_utils import batched,choose_users,extract_embeddings,get_train_histories,load_model,recommend_batch,resolve_checkpoint
     from warprec.common import initialize_datasets
     from warprec.data.reader import ReaderFactory
     from warprec.utils.callback import WarpRecCallback

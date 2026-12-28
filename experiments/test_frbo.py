@@ -2,7 +2,6 @@ import unittest
 import itertools
 import numpy as np
 from frbo import finite_rank_biased_overlap as frbo
-from centroid_robustness import rank_biased_overlap as rbo
 
 class FRBOTests(unittest.TestCase):
     def test_extremes_and_numerical_stability(self):
@@ -10,10 +9,9 @@ class FRBOTests(unittest.TestCase):
             self.assertEqual(frbo([1,2,3],[1,2,3],p),1)
             self.assertEqual(frbo([1,2],[3,4],p),0)
             self.assertEqual(frbo([1],[1],p),1)
-    def test_hand_calculation_not_extrapolated_rbo(self):
+    def test_hand_calculation(self):
         self.assertAlmostEqual(frbo([1,2],[2,1]),.9/1.9)
         self.assertAlmostEqual(frbo([1,2],[1,3]),1.45/1.9)
-        self.assertNotAlmostEqual(frbo([1,2],[2,1]),rbo([1,2],[2,1]))
     def test_all_short_permutations_against_formula(self):
         for a in itertools.permutations(range(4),3):
             for b in itertools.permutations(range(4),3):

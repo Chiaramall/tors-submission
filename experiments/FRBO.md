@@ -10,17 +10,9 @@ with A_d = |first[:d] intersection second[:d]| / d. This equals the truncated RB
 
 References: [paper](https://ceur-ws.org/Vol-3802/paper3.pdf), [authors' code](https://github.com/federicosiciliano/finite_rank_biased_rbo/blob/main/frbo.py).
 
-FRBO is a similarity: 1 for identical lists, 0 for disjoint lists. 1-FRBO measures the change. It does not measure relevance or accuracy. RBO_EXT, used elsewhere in this repository, includes the tail term A_k*p^k and is already normalized to 1 for identical rankings; it is a different metric. A saved RBO_EXT value must not be divided by 1-p^k.
+FRBO is a similarity: 1 for identical lists, 0 for disjoint lists. 1-FRBO measures the change. It does not measure relevance or accuracy.
 
 Worked example, p=0.9: ABCDEFGHIJ versus ABXDYFZHKL gives FRBO@10 = 0.7384286233618614.
-
-## Pipeline
-
-`experiments/report_frbo.py` recomputes the metric on CPU from the original_top_items and perturbed_top_items columns of the CSVs, without new inference. For each model it checks the 12 conditions and that the user group is identical. It writes per-user CSVs, `aggregate_frbo.csv` and `injection_FRBO10_RBO10.md`, and does not modify the source RBO results.
-
-```bash
-python experiments/report_frbo.py --source SOURCE_DIR --output-dir OUTPUT_DIR
-```
 
 ## Verification
 

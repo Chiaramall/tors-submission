@@ -22,7 +22,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from deletion_robustness import load_model
+from evaluation_utils import load_model
 from warprec.common import initialize_datasets
 from warprec.data.reader import ReaderFactory
 from warprec.evaluation.evaluator import Evaluator
